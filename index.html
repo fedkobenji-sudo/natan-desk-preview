@@ -375,6 +375,26 @@ dialog{border-radius:21px;animation:rise .18s var(--ease)}dialog::backdrop{backg
 @media(max-width:375px){.profile{gap:4px}.profileR{flex-direction:column;align-items:flex-end}.steps button,.steps button.now{font-size:10px}.mast .contacts button{font-size:11px}.orderID{flex-wrap:wrap}.glance button{padding-left:5px}}
 @media(prefers-reduced-motion:reduce){#peekCard:not([hidden]),dialog{animation:none}.fieldArt,.card,.ticket{transition:none}}
 
+
+.card .read[hidden]{display:none}
+@container(min-width:580px) and (max-width:630px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cap .mark{width:26px;height:26px}.card .cap h3{font-size:14px;min-width:85px}
+ .amount{padding:4px;font-size:14px}.cap{gap:5px}.cap .ic{width:28px}
+ .serviceTabs{gap:1px}.serviceTabs button{font-size:11px}
+ .glance .mark,.glance .avatar{display:grid}
+ .glance button{padding-inline:10px}
+}
+@media(max-height:840px) and (min-width:981px){
+ #tools{padding-top:10px}.categories button{padding-block:4px}
+ #tools .search{margin-block:7px}.channels{margin:5px 0}.sorting{margin:5px 0}
+ #shifts{padding-block:6px}#shifts button{padding-block:7px}
+ .ticketMain{padding-block:10px}.ticketMeta{margin:3px 0}.expander{bottom:7px}
+ .expanded .expander{top:52px}
+}
+@media(min-width:1720px){.ticket .expander{bottom:12px}}
+@media(hover:hover){.ticketMain:hover .snippet{color:#264e53}}
+@media(max-width:1100px){.queueopen #queue,.chatopen #chat{background:white}}
 </style></head>
 <body>
 <header id="header"></header>
@@ -817,12 +837,14 @@ function tools(){
  <div class="channels">${media.map((m,i)=>act('medium:'+m,m,'c'+i+(channels.has(m)?' selected':''),['MessageSquare','Phone','Mail','Star'][i])).join('')}</div>
  <div class="filters">${filterSelect('source','Any source',pairs(sources),originFilter)}${filterSelect('tech','Any plumber',pairs([...technicians,'Unassigned']),tech)}</div>
  <div class="spread sorting">${act('scope:Reply','Needs reply <b data-total="8">'+rows.filter(categories[8][2]).length+'</b>',activeFilters.has('Reply')?'selected':'')}<label>${icon('Sort')}<select aria-label="Sort queue" id="sort">${opts(['Recent','Oldest','Name','Amount'],sort)}</select></label></div>`
+ $('tools').querySelector('.toggleFilters')?.setAttribute('aria-expanded',String(!compactFilters))
  $('search').oninput=e=>{q=e.target.value;list();document.querySelectorAll('[data-total]').forEach(n=>n.textContent=allRows().filter(matchesQueue).filter(categories[n.dataset.total][2]).length)}
  $('source').onchange=e=>{originFilter=e.target.value;tools()};$('tech').onchange=e=>{tech=e.target.value;tools()};$('sort').onchange=e=>{sort=e.target.value;list()}
  $('shifts').innerHTML=act('nav:Schedule',`Plumbers today <b>${shiftSummary()}</b>${icon('ChevronRight')}`,'','CalendarCheck')
  list()
 }
 function list(){
+ if(previewAnchor?.closest('#list'))hideTip()
  let rows=allRows().filter(matchesQueue).filter(isInScope)
  const rank=r=>r.time==='Now'?1e6:r.time.includes(':')?(parseInt(r.time)%12)*60+(+r.time.split(':')[1].slice(0,2))+(r.time.endsWith('PM')?720:0):r.time==='Yesterday'?0:Date.parse(r.date+'T00:00:00')/86400000-25000
  rows.sort((a,b)=>sort==='Name'?a.name.localeCompare(b.name):sort==='Amount'?(b.price||0)-(a.price||0):(sort==='Oldest'?1:-1)*(rank(a)-rank(b)))
@@ -857,7 +879,7 @@ function glance(){
  return `<section class="glance">
  <button data-do="${visit?'visit':'book'}" data-glance="visit">${mark('CalendarDays')}<span><small>${finished()?'Visit completed':visit?'Scheduled visit':'Schedule'}</small><b>${date}</b><span>${time}</span></span></button>
  <button data-do="team" data-glance="team">${visit?'<span class="avatar">'+initials(techName(o))+'</span>':mark('UserRoundPlus')}<span><small>Technician</small><b>${esc(techName(o))}</b><span>${visit?o.minutes+' min':'Assign team'}</span></span></button>
- <button data-do="invoice" data-glance="total">${mark('Wallet')}<span><small>${o.invoice&&!paid?'Balance due':'Order total'}</small><b>${o.price||o.invoice?usd(amount):'TBD'}</b><span>${paid?'Paid':o.invoice?usd(billed(o))+' billed':o.estimate?usd(o.quoted??o.price)+' estimate':'View billing'}</span></span></button>
+ <button data-do="invoice" data-glance="total">${mark('Wallet')}<span><small>${o.invoice&&!paid?'Balance due':'Order total'}</small><b>${o.price||o.invoice?usd(amount):'TBD'}</b><span>${paid?'Paid':o.invoice&&unbilled(o)>0?usd(unbilled(o))+' unbilled':o.invoice?usd(billed(o))+' billed':o.estimate?usd(o.quoted??o.price)+' estimate':'View billing'}</span></span></button>
  </section>`
 }
 function steps(){
@@ -870,8 +892,8 @@ function panel(h,i,content,extra='',css=''){
  return `<section class="card ${css}"><div class="cap">${mark(i)}<h3>${h}</h3>${extra}</div>${content}</section>`
 }
 function prose(txt,k){
- let open=expanded.has(k)||txt.length<=86
- return `<p class="prose ${open?'open':''}">${esc(txt)}</p>${txt.length>86?act('expand:'+k,(open?'Show less':'Read more')+chev,'link read '+(open?'up':'')):''}`
+ let open=expanded.has(k)
+ return `<p class="prose ${open?'open':''}">${esc(txt)}</p>${txt.length?act('expand:'+k,(open?'Show less':'Read more')+chev,'link read '+(open?'up':'')):''}`
 }
 const items=()=>o.items||[[o.service,o.price]]
 const diagnosis=()=>o.inspection||(!o.estimate?'No visit notes yet. Add findings after the first inspection.':o.service+' · '+usd(o.quoted??o.price)+' estimated. No additional findings recorded.')
@@ -925,6 +947,16 @@ function chat(){
  }
  $('feed').scrollTop=$('feed').scrollHeight
 }
+// Only present the expand control when there is actual text to uncover.
+function syncClamps(){
+ const toggles=Array.from(document.querySelectorAll('#scroll .prose + .read'))
+ const clipped=toggles.map(b=>{const p=b.previousElementSibling; return p.classList.contains('open')||p.scrollHeight>p.clientHeight+1})
+ toggles.forEach((b,i)=>{b.hidden=!clipped[i]})
+}
+if(typeof ResizeObserver!=='undefined'){
+ new ResizeObserver(syncClamps).observe($('scroll'))
+ document.fonts.ready.then(syncClamps)
+}
 function content(){
  if(o.id<0){
  $('context').innerHTML=''
@@ -932,6 +964,7 @@ function content(){
  }
  $('scroll').innerHTML=tab==='Overview'?overview():tab==='Documents'?panel('Documents','FileText',
  act('step:1',o.estimate?'Estimate #E-'+o.id:'Estimate · Pending','chip','FileText')+act('invoice','Invoices · '+bills(o).length,'chip','ReceiptText')+act('report','Technician report','chip','ClipboardCheck')+'<h4>Job photos</h4>'+pics([...(o.requestPics||[]),...(o.estimatePics||[]),...(o.photos||[])],'report')):panel('Order history','History',thread(o).filter(e=>e.medium==='Activity'||e.medium==='Notes').reverse().map(eventRow).join('')||'<p>No activity</p>')
+ syncClamps()
 }
 function render(){header();tools();context();content();chat()}
 function choose(r){
@@ -1098,7 +1131,7 @@ function tipContent(el){
   let c=person(o)
   return '<h4>'+esc(o.name)+'</h4><small>'+esc(o.phone)+' · '+esc(o.email)+'</small>'+c.sites.map(s=>'<div class="peekText">'+esc(s.street+', '+s.city)+'<small>'+related(o).filter(r=>r.siteId===s.id).map(r=>'#'+r.id+' '+esc(r.service)).join(' · ')+'</small></div>').join('')
  }
- if(k==='total')return '<h4>Order breakdown</h4>'+items().map(([n,p])=>line(n,p?usd(p):'TBD')).join('')+'<hr>'+line('Total',usd(o.price))+line('Received',usd(o.received))+(o.invoice?line('Balance due',usd(due(o)))+line('Unbilled',usd(unbilled(o))):'')
+ if(k==='total')return '<h4>Order breakdown</h4>'+items().map(([n,p])=>line(n,p?usd(p):'TBD')).join('')+'<hr>'+line('Total',o.price?usd(o.price):'TBD')+line('Received',usd(o.received))+(o.invoice?line('Balance due',usd(due(o)))+line('Unbilled',usd(unbilled(o))):'')
  if(k==='team')return '<h4>Assigned team</h4><p>'+esc([techName(o),...(o.helpers||[])].join(' · '))+'</p><small>'+esc(o.service)+' · '+(hasVisit(o)?o.minutes+' min':'No visit scheduled')+'</small>'
  if(k==='visit')return '<h4>'+esc(o.service)+'</h4><p>'+esc(o.street+', '+o.city)+'</p><small>'+(hasVisit(o)?day(o.date)+' · '+slots[o.slot]+' · '+esc(techName(o)):'No visit scheduled')+'</small>'+(o.notes[0]?'<div class="peekText internal">'+esc(o.notes[0][2])+'</div>':'')
  if(el.matches('[data-do^="image:"]')){
@@ -1121,7 +1154,7 @@ function showTip(el,immediate=false){
  tipTimer=setTimeout(()=>{
   if(!el.isConnected||dialog.open){hideTip();return}
   const t=previewBox,r=el.getBoundingClientRect(),body=tipContent(el)
-  if(!body)return
+  if(!body){hideTip();return}
   const side=el.matches('.ticketMain')
   t.className=side?'ticketPeek':el.dataset.do?.startsWith('image:')?'imagePeek':'detailPeek'
   t.innerHTML=body;t.hidden=false;t.scrollTop=0
@@ -1134,7 +1167,7 @@ function showTip(el,immediate=false){
  },immediate?0:el.matches('.ticketMain')?320:el.matches('.prose,.read')?420:260)
 }
 function leaving(e){
- if(e.relatedTarget?.closest?.('#peekCard')||previewAnchor?.contains(e.relatedTarget))return
+ if(e.relatedTarget?.closest?.('#peekCard')||(e.relatedTarget instanceof Node&&previewAnchor?.contains(e.relatedTarget)))return
  clearTimeout(tipTimer);clearTimeout(leaveTimer)
  if(previewBox.hidden){hideTip();return}
  leaveTimer=setTimeout(hideTip,170)
@@ -1154,8 +1187,8 @@ window.addEventListener('blur',hideTip)
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#peekCard'))hideTip()})
 document.addEventListener('keydown',e=>{
  if(dialog.open)return
- if(e.key==='Escape'&&previewAnchor){hideTip();e.stopImmediatePropagation()}
- if(e.code==='Space'&&e.target.matches('.ticketMain')){
+ if(e.key==='Escape'&&previewAnchor&&!previewBox.hidden){hideTip();e.stopImmediatePropagation()}
+ if(e.code==='Space'&&e.target.matches('.ticketMain')&&innerWidth>=760){
   e.preventDefault()
   if(!e.repeat){if(!previewBox.hidden&&previewAnchor===e.target)hideTip();else showTip(e.target,true)}
  }
