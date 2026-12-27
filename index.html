@@ -175,16 +175,16 @@ header .ic svg,.contactActions svg{width:19px;height:19px}
 .search{margin:9px 0;height:39px}.search input{font-size:14px}kbd{font:600 12px Jakarta;border:1px solid var(--line);padding:0 6px;border-radius:4px;background:white}
 .primaryFilters>div{display:flex;gap:5px;margin-top:5px}
 .primaryFilters button,.advanced button,.advanced select{height:36px;font-size:14px;letter-spacing:-.23px;flex:auto;padding:0 4px;white-space:nowrap;gap:4px;border:1px solid #dce5e8;border-radius:9px;color:#354e59}
-.primaryFilters b{font-size:12px;color:var(--mid)}
+.primaryFilters b{font-size:12px;line-height:18px;padding:0 3px;min-width:15px;border-radius:5px;color:var(--mid);background:#f0f4f6}
 .primaryFilters button:hover,.advanced button:hover{background:#effaf8;border-color:#87cfc7;color:var(--teal)}
 .primaryFilters button.selected,.advanced button.selected{border-color:#9dded5;background:#dff7f3;color:#005e58}
-.primaryFilters .selected b{color:inherit}
+.primaryFilters .selected b{background:white;color:inherit}
 .advanced{margin:8px 0}.advanced select{padding:0 21px 0 7px}.advanced button{padding-inline:7px}
 .filters{margin-top:6px}.sorting{margin:6px 0;font-size:13px}
 .channels{display:flex;margin:0;gap:4px}
 .channels button{width:36px;height:34px;color:var(--mid)}
 .channels svg{height:17px;width:17px}.channels .selected{color:var(--teal);background:var(--tint)}
-@container(max-width:322px){.primaryFilters button,.advanced button{font-size:13px;padding:0 3px;letter-spacing:-.35px;gap:3px}.primaryFilters>div{gap:4px}#tools{padding-inline:10px}}
+@container(max-width:322px){.primaryFilters button,.advanced button{font-size:13.5px;padding:0 3px;letter-spacing:-.35px;gap:3px}.primaryFilters>div{gap:4px}#tools{padding-inline:10px}}
 #list{padding:3px 7px}
 .ticket{border-radius:11px;margin:2px 0}
 .ticketMain{padding:10px;gap:12px}.ticketMain b.truncate{font-size:15px;letter-spacing:-.24px}
@@ -201,12 +201,12 @@ header .ic svg,.contactActions svg{width:19px;height:19px}
 .identity{gap:9px}.identity .tag{padding:5px 9px;font-size:13px}
 .addressRow,.contactActions{display:flex;align-items:center;gap:10px}
 .addressRow{margin-top:3px;color:var(--mid)}
-.addr,.orders{height:27px;font-size:14px;font-weight:550;gap:5px}
+.addr,.orders{margin-top:0;height:27px;font-size:14px;font-weight:550;gap:5px}
 .addr{min-width:0}.addr svg:first-child{color:var(--teal)}.addr em{font-style:normal}
 .orders{flex:none;color:var(--teal);font-size:13px}.orders svg{width:15px}
 .contactActions{gap:6px}.contactActions button{border:1px solid var(--line);color:#35525d;border-radius:10px}.contactActions .people{width:auto;padding:0 9px}
 .contactActions button:hover{background:#e0f8f4;color:var(--teal);border-color:#a9e1dc}
-.steps{display:flex;align-items:center;gap:6px;margin:10px -3px 0}
+.steps{display:flex;align-items:center;gap:6px;margin:10px 0 0}
 .steps button,.steps button.now{padding:5px 4px;border-radius:8px;box-shadow:none;background:transparent}
 .steps button:hover{background:#eef8f7;color:var(--teal)}
 .steps button span{background:#eef2f3;color:var(--mid)}
@@ -214,7 +214,7 @@ header .ic svg,.contactActions svg{width:19px;height:19px}
 .steps .now span{background:#007975;color:white}
 .steps .done+hr{border-color:#78cec5}
 .tabs button.current:after{bottom:0}.tabs button:hover{background:transparent;color:var(--teal)}
-.orderTabs{margin-bottom:-1px}.orderTabs button{padding:10px 2px 12px}
+.orderTabs{margin-bottom:0}.orderTabs button{padding:10px 2px 12px}
 .orderTabs .source{font-size:13px;background:none;font-weight:550}
 #scroll{padding:16px var(--pad) 32px}
 #scroll>.card>.chip{margin:4px 0}#scroll>.card>h4,#scroll>.card>.wrap{margin-top:14px}
@@ -279,7 +279,15 @@ header .ic svg,.contactActions svg{width:19px;height:19px}
 .composer .primary:hover svg{transform:translate(1px,-1px)}.composer svg{transition:transform .18s}
 .composer .ai:hover svg{transform:rotate(20deg)}
 #chat .tabs{scrollbar-width:none;gap:6px}
-@container(max-width:605px){
+@container(min-width:570px) and (max-width:630px){
+ .contactActions{gap:4px}.contactActions button{width:32px}.contactActions .people{padding-inline:6px}
+ .steps button,.steps button.now{font-size:12px;padding:5px 2px}
+ .steps hr{min-width:2px;flex-basis:2px}
+ .glance b{font-size:13px}.glance small{font-size:11.5px}
+ .brief .gallery button{width:76px;height:76px}
+ .serviceTabs button{padding:5px 3px;font-size:12px}
+}
+@container(max-width:569px){
  .profile{flex-wrap:wrap;gap:6px}.profile .grow{flex-basis:100%}
  .steps button,.steps button.now{flex-direction:column;line-height:1.3;font-size:12px;padding:4px 0;gap:6px}
  .steps hr{align-self:flex-start;margin-top:14px}.steps{margin:7px 0 0;gap:2px}
@@ -766,7 +774,8 @@ function tools(){
  const pill=(i,label,count=false)=>{
   const [key,name,test]=categories[i]
   const badge=count?`<b data-total="${i}">${rows.filter(test).length}</b>`:''
-  return act('scope:'+key,(label||name)+badge,activeFilters.has(key)?'selected':'')
+  const control=act('scope:'+key,(label||name)+badge,activeFilters.has(key)?'selected':'')
+  return count?control:control.replace('<button ','<button title="'+label+' · '+rows.filter(test).length+'" ')
  }
  $('tools').innerHTML=`<div class="queueTitle spread"><h2>Work queue <span id="count"></span></h2>
  <div class="flex">${ic('clear','RotateCcw','Reset filters')}${act('foldFilters','Filters'+(moreCount?' · '+moreCount:''),'toggleFilters'+(advanced||moreCount?' selected':''),'SlidersHorizontal')}</div></div>
@@ -888,7 +897,7 @@ function overview(){
  else if(s==='estimate'||s==='approved')stream=details(estimate,request)+jobs
  else stream=summary+jobs
  if(!finished()&&(o.report||o.photos?.length))stream+=report
- if(noEstimate)stream+=estimate
+ if(noEstimate&&s!=='estimate'&&s!=='approved')stream+=estimate
  if(!finished()&&o.received)stream+=invoice
  return glance()+'<div class="cards">'+stream+remainder+'</div>'
 }
@@ -937,6 +946,7 @@ function chat(){
  $('draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run('send')}}
  }
  $('feed').scrollTop=$('feed').scrollHeight
+ anchorConversation()
  if(!$('feed').clientHeight)$('chat').setAttribute('data-refresh','1')
 }
 // Only present the expand control when there is actual text to uncover.
@@ -1085,7 +1095,7 @@ function run(key){
  case'bySource':resetQueue();originFilter=o.source;tools();b.remove('hideq','chatopen');if(mobile)b.add('queueopen');break
  case'new':newJob();break
  case'book':book();break
- case'visit':modal('Visit details',box(line('Date',day(o.date))+line('Arrival window',slots[o.slot]+' PT')+line('Time on site',o.minutes+' min')+line('Drive time',(o.drive||20)+' min')+line('Technician',technicians[o.who])+line('Status',finished()?'Completed':'Scheduled'))+(!finished()?act('book','Reschedule','btn','CalendarClock'):''));break
+ case'visit':modal('Visit details',box(line('Date',day(o.date))+line('Arrival window',slots[o.slot]+' PT')+line('Time on site',o.minutes+' min')+line('Drive time',(o.drive||20)+' min')+line('Technician',technicians[o.who])+line('Status',finished()?'Completed':'Scheduled'))+(!finished()&&o.notes.length?'<div class="note"><b>Internal note · '+esc(o.notes[0][0])+'</b><p>'+esc(o.notes[0][2])+'</p></div>':'')+(!finished()?act('book','Reschedule','btn','CalendarClock'):''));break
  case'service':modal('Edit service',field('title','Service name',o.service)+field('price','Price in USD',o.price,'number','min="0" step=".01"'),'Save service',d=>{o.service=d.title;o.price=+d.price;update('Service saved')});break
  case'estimate':modal('Create estimate',field('title','Service',o.service)+field('price','Total in USD',o.price||'','number','min="0.01" step=".01"')+pick('via','Send to',[o.phone,o.email])+'<small>Demo only. No message will be delivered.</small>','Send estimate',d=>{o.service=d.title;o.price=+d.price;o.stage='';if(o.items&&o.price!==o.items.reduce((v,i)=>v+i[1],0))o.items.push(['Adjustment',+(o.price-o.items.reduce((v,i)=>v+i[1],0)).toFixed(2)]);o.state='estimate';o.estimate=true;o.quoted=o.price;o.quotedItems=items().length;tab='Overview';log('Estimate sent · '+usd(o.price),'FileText');message('Estimate #E-'+o.id+' for '+d.title+' · '+usd(o.price),d.via===o.phone?'SMS':'Email');update('Estimate sent in this demo')});break
  case'quote':modal('Estimate #E-'+o.id,box(line('Service',o.service)+line('Total',usd(o.quoted??o.price))+line('Status',o.state==='estimate'?'Sent':'Approved'))+'<p>'+esc(diagnosis())+'</p>'+pics(o.estimatePics)+(o.state==='estimate'?act('approve','Record approval','btn'):''));break
@@ -1211,6 +1221,18 @@ document.addEventListener('keydown',e=>{
  }
 })
 // Splitters control only the visible desktop columns. Keep the order readable.
+let chatSize
+function anchorConversation(){
+ if(typeof ResizeObserver==='undefined')return
+ chatSize?.disconnect()
+ const feed=$('feed')
+ let atEnd=true
+ const sync=()=>{if(feed.clientHeight)atEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<16}
+ feed.addEventListener('scroll',sync,{passive:true})
+ chatSize=new ResizeObserver(()=>{if(atEnd&&feed.clientHeight)feed.scrollTop=feed.scrollHeight})
+ chatSize.observe(feed)
+ for(const row of feed.children)chatSize.observe(row)
+}
 function initPanels(){
  const queue=$('queue'),chatPanel=$('chat'),main=queue.parentElement
  const qGrip=$('qGrip'),cGrip=$('cGrip')
